@@ -1,0 +1,9 @@
+compound,chembl_id,EC50_G_nM,CV_G_pct,EC50_barr_nM,CV_barr_pct,BF,bias_class,n_assays_G,n_assays_barr
+sufentanil,CHEMBL596,1.30,28,1.50,31,-1.20,G_protein_biased,3,2
+DAMGO,CHEMBL38874,24.25,42,93.20,48,-0.67,G_protein_biased,4,3
+oliceridine,CHEMBL2443262,5.47,35,31.06,39,-0.50,G_protein_biased,3,2
+fentanyl,CHEMBL231779,9.55,51,55.10,54,-0.50,G_protein_biased,5,4
+herkinorin,CHEMBL363324,500.0,62,3400.0,71,-0.42,G_protein_biased,2,2
+cebranopadol,CHEMBL2364605,0.76,29,11.28,33,-0.09,near_balanced,3,2
+morphine,CHEMBL70,21.0,44,379.8,58,0.00,reference,6,5
+enkephalin,CHEMBL8234,1.30,38,1034.2,67,1.64,barr_biased,4,3

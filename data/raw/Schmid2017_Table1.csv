@@ -1,0 +1,15 @@
+compound,EC50_G_nM,Emax_G_pct,EC50_barr_nM,Emax_barr_pct,EC50_G_SEM,EC50_barr_SEM,Emax_G_SEM,Emax_barr_SEM,notes
+DAMGO,33.0,100,229.0,100,1.4,12,0,0,reference agonist
+morphine,64.0,81,372.0,24,4.2,20,1,1,reference compound for BF
+sufentanil,1.3,78,1.5,73,0.18,0.6,1,11,
+fentanyl,43.0,80,53.0,60,9.7,6.8,5,2,
+SR-8595,102.0,89,447.0,67,10,52,7,3.8,novel MOR agonist
+SR-11065,16.0,97,253.0,76,1.2,88,7,8.8,novel MOR agonist
+SR-20382,563.0,62,7656.0,67,104,1469,4,9.8,novel MOR agonist
+SR-20437,171.0,60,1092.0,24,24,273,5,3.6,novel MOR agonist
+SR-17018,97.0,75,10001.0,10,13,0,4,6,">10000 nM β-arr; G-protein biased"
+SR-15099,155.0,81,10001.0,3,11,0,4,1,">10000 nM β-arr; G-protein biased"
+SR-14968,8.9,92,2438.0,64,3.8,710,1,5,
+SR-14969,28.0,88,2949.0,81,7.7,789,2,6,
+SR-15098,179.0,68,10001.0,12,24,0,4,5,">10000 nM β-arr; G-protein biased"
+SR-11501,106.0,70,374.0,59,9.1,60,1,2,
