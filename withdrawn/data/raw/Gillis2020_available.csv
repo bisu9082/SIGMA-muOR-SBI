@@ -1,9 +1,0 @@
-compound,EC50_G_nM,Emax_G,EC50_barr_nM,Emax_barr,notes
-morphine,21.0,1.00,379.8,1.00,reference (NanoBRET platform)
-fentanyl,3.5,1.00,15.6,0.72,
-DAMGO,1.8,1.00,8.3,0.95,
-enkephalin,0.8,1.00,1.3,0.98,unique to Gillis2020
-oliceridine,5.0,1.00,68.0,0.71,"= TRV130; unique to Gillis2020"
-sufentanil,0.7,1.00,8.3,0.68,
-cebranopadol,0.32,1.00,11.28,1.00,unique to Gillis2020
-TRV130,5.0,1.00,68.0,0.71,"= oliceridine; unique to Gillis2020"

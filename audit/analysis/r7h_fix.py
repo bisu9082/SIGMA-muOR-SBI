@@ -65,6 +65,6 @@ if __name__=='__main__':
             bs.append(m.max()-m.min())
         lo,hi=np.percentile(bs,[2.5,97.5]); sp=med.max()-med.min()
         out[n]=dict(span=float(sp),ci=[float(lo),float(hi)],med=med.tolist())
-        print(f"{n:>14}{sp:>8.3f}   [{lo:>5.2f}, {hi:>5.2f}]{100*sp/1.85:>17.0f}%")
+        print(f"{n:>14}{sp:>8.3f}   [{lo:>5.2f}, {hi:>5.2f}]{100*sp/6.0:>17.0f}%")
     json.dump(dict(KD=KD_LIST.tolist(),out=out,n_seed=NS),open(DATA+'/results/r7h_fix.json','w'),indent=2)
     print("\nsaved r7h_fix.json")

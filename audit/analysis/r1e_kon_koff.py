@@ -43,8 +43,6 @@ print(f"\n=== 표준 100 nM에서 잃는 신호 (DR(100nM)/DRmax) ===")
 print(f"  중앙값 {np.median(loss):.3f}  |  최악 {loss.min():.3f}  |  50% 미만인 격자점 {100*np.mean(loss<0.5):.0f}%")
 
 # 8 compounds: receptor occupancy at the published [L]=100 nM, using G-protein EC50
-CPD=[("Sufentanil",1.30),("Cebranopadol",0.76),("Enkephalin",1.30),("Oliceridine",5.47),
-     ("Fentanyl",9.55),("Morphine",21.0),("DAMGO",24.25),("Herkinorin",500.0)]
 print("\n=== 발표된 [L]=100 nM에서 8개 화합물의 추정 점유율 (EC50_G 기준) ===")
 for n,ec in CPD:
     occ=100.0/(100.0+ec); print(f"  {n:14s} EC50={ec:7.2f} nM   occupancy={occ:.3f}")

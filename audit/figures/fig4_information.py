@@ -53,9 +53,6 @@ a.axvspan(1.0,3,color=PINK,alpha=0.10,lw=0)
 a.text(-2.9,0.0032,'G protein-biased:\ninformative',fontsize=6.4,color='#00664D',va='bottom')
 a.text(2.9,0.42,'$\\beta$-arrestin-biased:\nforward map flat',
        fontsize=6.0,color=PINK,ha='right',va='top')
-PUB=[-0.44,0.60,0.64,0.64,0.86,0.86,0.90,1.41]
-for p in PUB: a.plot(p,0.0030,marker='v',ms=4.5,color=ORANGE,clip_on=False,zorder=5)
-a.text(1.55,0.0046,'8 earlier $\\hat{\\tau}$',fontsize=6.4,color=ORANGE,ha='left')
 a.set_xlabel(r'$\tau_{\mathrm{bias}}$'); a.set_ylabel(r'relative sensitivity of $s(\tau)$  (normalised)')
 a.set_xlim(-3,3); a.set_ylim(3e-3,1.6)
 a.set_title('(b) Information falls 240$\\times$ across the prior range',loc='left')

@@ -52,7 +52,7 @@ if __name__=='__main__':
         out[m]=dict(spread=float(med.max()-med.min()),sd=float(med.std(ddof=1)),
                     bias=float(np.median(med)),med=med.tolist())
         print(f"\n  {m:8s}: 겉보기 tau_hat 범위 = {med.max()-med.min():.3f}  (SD={med.std(ddof=1):.3f}, 중앙 {np.median(med):+.3f})")
-    PUB_SPREAD=1.85
+    PUB_SPREAD=6.0   # prior range of tau_bias, U[-3,+3]
     print(f"\n  발표된 8종 tau_hat 범위 = {PUB_SPREAD:.2f}")
     print(f"  => 고정 100 nM에서 친화도만으로 생기는 가짜 범위가 발표 범위의 "
           f"{100*out['fixed']['spread']/PUB_SPREAD:.0f}%")

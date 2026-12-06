@@ -30,7 +30,7 @@ a.set_xticks(range(6)); a.set_xticklabels(lab,rotation=30,ha='right',fontsize=6.
 a.set_xlabel('required records (G protein / '+r'$\beta$-arrestin)')
 a.set_ylabel('compounds in ChEMBL')
 a.set_yscale('log'); a.set_ylim(1,300)
-a.annotate('the earlier analysis\nreported CVs for 8\ncompounds',(3,9),textcoords='offset points',
+a.annotate('a CV computed from\none record is not a\nmeasure of anything',(3,9),textcoords='offset points',
            xytext=(12,34),fontsize=6.3,color=PINK,
            arrowprops=dict(arrowstyle='->',lw=0.8,color=PINK))
 a.set_title(r'(a) Only 9 $\mu$OR ligands have replicates in both pathways',loc='left')

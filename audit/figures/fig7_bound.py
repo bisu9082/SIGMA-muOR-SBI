@@ -13,7 +13,8 @@ matplotlib.rcParams.update({
  'savefig.pad_inches':0.05})
 import matplotlib.pyplot as plt
 BLUE,ORANGE,PURPLE,PINK,GREEN='#648FFF','#FE6100','#785EF0','#DC267F','#009E73'
-PUB=1.85; FAC=1.2815515655446004*np.sqrt(2.0)
+PUB=3.0   # half the 6-unit prior range of tau_bias
+FAC=1.2815515655446004*np.sqrt(2.0)
 A=json.load(open(DATA+'/results/r7a_crb.json')); W=json.load(open(DATA+'/results/r7e_window.json')); H=json.load(open(DATA+'/results/r7h_fix.json'))
 fig,ax=plt.subplots(1,3,figsize=(7.2,2.75),constrained_layout=True,
                     gridspec_kw={'width_ratios':[1.08,1.0,1.0]})
@@ -27,9 +28,9 @@ for lab,key,c,mk in ((r'$[L]=100$ nM (reference)','L100',ORANGE,'o-'),
     y=np.array([A['rec'][key][f'{t:g}']['se_fix'] for t in taus])
     a.plot(taus,FAC*y,mk,ms=3.2,lw=1.4,color=c,label=lab)
 a.axhline(PUB,lw=1.4,color='k',ls='--')
-a.text(-3.1,PUB*1.14,'entire earlier $\\hat{\\tau}$ span (1.85)',fontsize=6.2)
+a.text(-3.1,PUB*1.14,'half the prior range of $\\tau_{\\mathrm{bias}}$',fontsize=6.2)
 a.axhspan(PUB,60,color='0.80',alpha=0.45,lw=0)
-a.text(3.05,2.6,'no estimator can resolve\nthe earlier span here',fontsize=6.0,ha='right',va='bottom',color='0.25')
+a.text(3.05,4.2,'bound exceeds half\nthe prior range',fontsize=6.0,ha='right',va='bottom',color='0.25')
 a.set_yscale('log'); a.set_ylim(0.08,80); a.set_xlim(-3.2,3.2)
 a.set_xlabel(r'true $\tau_{\mathrm{bias}}$')
 a.set_ylabel(r'Cram\'er--Rao limit on $\Delta^{*}$' if False else r'Cramér–Rao limit on $\Delta^{*}$')
@@ -44,13 +45,13 @@ dm=np.array([S[f'{h:g}']['d_mult'] for h in hs]); da=np.array([S[f'{h:g}']['d_ad
 a.plot(hs,dm,'o-',ms=3.4,lw=1.5,color=ORANGE,label='multiplicative error')
 a.plot(hs,da,'s-',ms=3.4,lw=1.5,color=PURPLE,label='additive error')
 a.axvspan(4,12,color=GREEN,alpha=0.13,lw=0)
-a.text(6.9,3.4,'robust\nwindow',fontsize=6.0,color='#00664D',ha='center',va='top')
+a.text(6.9,2.3,'robust\nwindow',fontsize=6.0,color='#00664D',ha='center',va='top')
 a.axvline(72,lw=1.2,color=PINK,ls=':')
 a.annotate('reference\n72 h',(72,0.33),textcoords='offset points',xytext=(-4,0),
            ha='right',fontsize=6.2,color=PINK)
 a.axhline(PUB,lw=1.2,color='k',ls='--')
-a.text(0.27,PUB*1.1,'earlier span',fontsize=6.0)
-a.set_xscale('log'); a.set_yscale('log'); a.set_xlim(0.2,140); a.set_ylim(0.28,4.6)
+a.text(0.23,4.55,'dashed: half the prior range of $\\tau_{\\mathrm{bias}}$',fontsize=6.0,ha='left')
+a.set_xscale('log'); a.set_yscale('log'); a.set_xlim(0.2,140); a.set_ylim(0.28,5.2)
 a.set_xticks([0.25,1,6,24,72]); a.set_xticklabels(['0.25','1','6','24','72'])
 a.set_yticks([0.3,0.5,1,2,4]); a.set_yticklabels(['0.3','0.5','1','2','4'])
 a.minorticks_off()

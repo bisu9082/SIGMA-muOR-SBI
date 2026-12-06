@@ -49,7 +49,7 @@ if __name__=='__main__':
     print(f"    점유율 정합 단일농도: {prev['matched']['spread']:.3f}")
     print(f"    농도계열 1-1000 nM : {out['series_fixed']['spread']:.3f}")
     print(f"    농도계열 x K_D     : {out['series_KD']['spread']:.3f}")
-    print(f"\n  발표 8종 범위 1.85 대비: 고정 {100*prev['fixed']['spread']/1.85:.0f}% / "
-          f"계열(고정) {100*out['series_fixed']['spread']/1.85:.0f}% / 계열(K_D) {100*out['series_KD']['spread']/1.85:.0f}%")
+    print(f"\n  prior range (6 units) fraction: 고정 {100*prev['fixed']['spread']/6.0:.0f}% / "
+          f"계열(고정) {100*out['series_fixed']['spread']/6.0:.0f}% / 계열(K_D) {100*out['series_KD']['spread']/6.0:.0f}%")
     json.dump(out,open(DATA+'/results/r3b_summary.json','w'),indent=2); np.savez(DATA+'/results/r3b.npz',KD=KD_LIST,**H)
     print("saved")

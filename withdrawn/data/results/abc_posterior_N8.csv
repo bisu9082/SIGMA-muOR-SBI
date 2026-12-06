@@ -1,9 +1,0 @@
-compound,BF,tau_bias_hat,tau_bias_ci_lo,tau_bias_ci_hi,n_accepted,Tol_72h,bias_class
-sufentanil,-1.20,-0.44,-0.89,0.17,75,0.211,G_protein_biased
-DAMGO,-0.67,0.86,0.22,1.19,75,0.434,G_protein_biased
-oliceridine,-0.50,0.64,0.09,1.13,75,0.511,G_protein_biased
-fentanyl,-0.50,0.64,0.09,1.13,75,0.511,G_protein_biased
-herkinorin,-0.42,0.60,0.09,1.16,75,0.511,G_protein_biased
-cebranopadol,-0.09,0.90,0.31,1.41,75,0.693,near_balanced
-morphine,0.00,0.86,0.30,1.37,75,0.784,reference
-enkephalin,1.64,1.41,1.10,1.81,75,0.868,barr_biased

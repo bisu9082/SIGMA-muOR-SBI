@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 BLUE,ORANGE,PURPLE,PINK,GREEN='#648FFF','#FE6100','#785EF0','#DC267F','#009E73'
 A=json.load(open(DATA+'/results/r3_summary.json')); B=json.load(open(DATA+'/results/r3b_summary.json'))
 D=np.load(DATA+'/results/r3.npz'); D2=np.load(DATA+'/results/r3b.npz'); KD=np.array(A['KD'])
-PUB=1.85
+PUB=6.0   # prior range of tau_bias, U[-3,+3]
 P=json.load(open(DATA+'/results/r7g_project.json'))
 AL=json.load(open(DATA+'/results/r7f_alloc.json'))
 fig,ax=plt.subplots(1,3,figsize=(7.2,2.75),constrained_layout=True,
@@ -26,8 +26,6 @@ series=[('fixed [L] = 100 nM (reference)',np.array(A['fixed']['med']),D['fixed']
         (r'occupancy-matched, $[L]=0.07K_D$',np.array(A['matched']['med']),D['matched'],PINK,'s-'),
         (r'series 1–1000 nM',np.array(B['series_fixed']['med']),D2['series_fixed'],PURPLE,'^-'),
         (r'series $0.03/0.3/3\times K_D$',np.array(B['series_KD']['med']),D2['series_KD'],GREEN,'d-')]
-a.axhspan(-0.44,1.41,color='0.80',alpha=0.45,lw=0)
-a.text(0.56,1.30,'span of the 8 earlier $\\hat{\\tau}$',fontsize=6.2,color='0.35',va='top')
 a.axhline(0,lw=1.5,color='k',ls='--')
 a.text(330,0.07,'truth: $\\tau=0$ for every ligand',fontsize=6.5,ha='right')
 for lab,med,raw,c,mk in series:
@@ -49,8 +47,8 @@ a.barh(y,vals,color=cols,alpha=0.88,height=0.6)
 for yi,v in zip(y,vals):
     a.annotate(f'{v:.2f}  ({100*v/PUB:.0f}%)',(v,yi),textcoords='offset points',xytext=(19,0),
                va='center',fontsize=6.6,fontweight='bold')
-a.axvline(PUB,ls='--',lw=1.3,color='0.25')
-a.text(PUB-0.06,3.40,f'earlier span\n{PUB:.2f}',fontsize=6.3,ha='right',va='top',color='0.25')
+a.axvline(3.0,ls='--',lw=1.3,color='0.25')
+a.text(2.92,3.40,'half the\nprior range',fontsize=6.3,ha='right',va='top',color='0.25')
 sp=[AL['out'][k]['span'] for k in ('kon-only','balanced','koff-only')]
 a.plot([min(sp),max(sp)],[y[0],y[0]],lw=1.1,color='0.15',zorder=5)
 a.plot([min(sp),max(sp)],[y[0],y[0]],'|',ms=5,color='0.15',zorder=5)

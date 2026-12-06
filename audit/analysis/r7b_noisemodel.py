@@ -41,10 +41,10 @@ for kind in ('mult','add'):
           f"  penalty={s[np.argmin(np.abs(Ls-100))]/s[i]:.1f}x")
 
 print("\nDelta* (P=0.90, binding rates KNOWN, c=10%) by concentration, multiplicative noise:")
-print(f"{'[L] nM':>9}{'[L]/K_D':>10}{'occ %':>8}{'SE(tau=0)':>11}{'D*':>7}{'D* vs 1.85 span':>18}")
+print(f"{'[L] nM':>9}{'[L]/K_D':>10}{'occ %':>8}{'SE(tau=0)':>11}{'D*':>7}{'vs half prior range':>21}")
 for L in (100.0,30.0,10.0,3.0,1.0,0.3,0.15):
     s=se(0.0,L,'mult')
     print(f"{L:>9.2f}{L/KD:>10.4f}{100*L/(L+KD):>8.2f}{s:>11.4f}{FAC*s:>7.2f}"
-          f"{'  '+('resolvable' if FAC*s<1.85 else 'NOT resolvable'):>18}")
+          f"{'  '+('below' if FAC*s<3.0 else 'ABOVE'):>21}")
 json.dump(dict(KD=float(KD),cv=C,res=res,sref=SREF.tolist()),open(DATA+'/results/r7b_noise.json','w'),indent=2)
 print("\nsaved r7b_noise.json")

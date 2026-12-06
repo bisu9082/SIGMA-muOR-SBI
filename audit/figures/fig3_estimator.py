@@ -2,7 +2,7 @@ import os as _os, sys as _sys
 _ROOT=_os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 DATA=_os.path.join(_ROOT,'data')
 _sys.path.insert(0,_os.path.join(_ROOT,'audit','core'))
-import json, itertools, numpy as np, matplotlib
+import json, numpy as np, matplotlib
 matplotlib.use("Agg")
 matplotlib.rcParams.update({
  'font.family':'sans-serif','font.sans-serif':['Arial','DejaVu Sans'],'font.size':8,
@@ -16,12 +16,8 @@ from matplotlib.colors import LinearSegmentedColormap
 import sys; from sigma_core import sample_prior
 
 R1=json.load(open(DATA+'/results/r1_summary.json')); D1=np.load(DATA+'/results/r1_results.npz')
-R2=json.load(open(DATA+'/results/r2_summary.json')); F=np.load(DATA+'/results/r1b_fine.npz')
+F=np.load(DATA+'/results/r1b_fine.npz')
 tt=np.array(R1['tau_true']); hat=D1['hat']
-CPD=["Sufentanil","Herkinorin","Oliceridine","Fentanyl","DAMGO","Morphine","Cebranopadol","Enkephalin"]
-PUB={"Sufentanil":-0.44,"Herkinorin":0.60,"Oliceridine":0.64,"Fentanyl":0.64,
-     "DAMGO":0.86,"Morphine":0.86,"Cebranopadol":0.90,"Enkephalin":1.41}
-SH={c:('%+.2f'%PUB[c]) for c in CPD}
 BLUE,ORANGE,PURPLE,PINK='#648FFF','#FE6100','#785EF0','#DC267F'
 
 fig,axes=plt.subplots(1,3,figsize=(7.2,2.9),constrained_layout=True)
@@ -36,8 +32,6 @@ ceil=med.max()
 ax.axhline(ceil,ls=':',lw=1.0,color=PINK)
 ax.annotate(f'ceiling  $\\hat{{\\tau}}_{{\\max}}={ceil:+.2f}$',xy=(1.9,ceil),xytext=(-0.55,2.45),
             fontsize=6.8,color=PINK,arrowprops=dict(arrowstyle='-',lw=0.7,color=PINK))
-ax.axvspan(-0.44,1.41,color=ORANGE,alpha=0.10,lw=0)
-ax.text(0.48,-2.78,'span of the 8 earlier\n$\\hat{\\tau}$ estimates',fontsize=6.4,color=ORANGE,ha='center')
 ax.set_xlabel(r'true $\tau_{\mathrm{bias}}$'); ax.set_ylabel(r'recovered $\hat{\tau}_{\mathrm{bias}}$')
 ax.set_xlim(-3,3); ax.set_ylim(-3,3); ax.set_xticks(np.arange(-3,3.1,1)); ax.set_yticks(np.arange(-3,3.1,1))
 ax.set_title(r'(a) Estimator saturates',loc='left')
@@ -54,13 +48,8 @@ ax.axvline(dstar,ls='--',lw=0.9,color=PINK)
 ax.annotate(f'$\\Delta^*={dstar}$',xy=(dstar,0.62),xytext=(dstar+0.08,0.60),fontsize=7,color=PINK)
 ax.text(2.18,0.912,'P = 0.90',color=PINK,fontsize=6.6,ha='right')
 ax.text(0.03,0.513,'chance',color='0.45',fontsize=6.3)
-gaps=np.array([abs(PUB[a]-PUB[b]) for a,b in itertools.combinations(CPD,2)])
-ax2=ax.twinx(); ax2.grid(False)
-ax2.hist(gaps,bins=np.arange(0,2.1,0.1),color=ORANGE,alpha=0.35,lw=0)
-ax2.set_ylim(0,34); ax2.set_yticks([]); ax2.spines['right'].set_visible(False)
-ax.text(1.02,0.66,'earlier pairwise\ngaps (n=28)',fontsize=6.4,color=ORANGE)
 ax.set_xlabel(r'true gap  $|\Delta\tau_{\mathrm{bias}}|$'); ax.set_ylabel('P(correct pairwise order)')
-ax.set_ylim(0.45,1.0); ax.set_xlim(0,2.0); ax.set_zorder(ax2.get_zorder()+1); ax.patch.set_visible(False)
+ax.set_ylim(0.45,1.0); ax.set_xlim(0,2.0)
 ax.annotate('measured\n(fine grid)',xy=(0.62,0.835),xytext=(0.30,0.93),fontsize=6.5,color=PURPLE,
             arrowprops=dict(arrowstyle='-',lw=0.7,color=PURPLE))
 ax.set_title('(b) Resolution limit',loc='left')
@@ -83,4 +72,4 @@ ax.legend(loc='upper right',bbox_to_anchor=(1.0,0.62),fontsize=6.0)
 ax.set_title(r'(c) 2 of 5 parameters absent',loc='left')
 
 fig.savefig(_ROOT+'/figures/Fig3.png',dpi=300); fig.savefig(_ROOT+'/figures/Fig3.pdf')
-print('saved Fig_R1R2_v4.png/.pdf')
+print('saved Fig3')

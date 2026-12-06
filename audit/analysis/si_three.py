@@ -43,5 +43,5 @@ if __name__=='__main__':
         bs=np.array(bs); med0=np.median(H,axis=1); sp=med0.max()-med0.min()
         lo,hi=np.percentile(bs,[2.5,97.5])
         out[nm]=[float(sp),float(lo),float(hi)]
-        print(f"  {nm:20s} {sp:.3f}  [{lo:.3f}, {hi:.3f}]  ({100*sp/1.85:.0f}% of 1.85)")
+        print(f"  {nm:20s} {sp:.3f}  [{lo:.3f}, {hi:.3f}]  ({100*sp/6.0:.0f}% of prior range)")
     json.dump(out,open(DATA+'/results/si_spread_ci.json','w'),indent=2)
