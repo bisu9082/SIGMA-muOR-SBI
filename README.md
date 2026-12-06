@@ -1,240 +1,108 @@
-# SIGMA-muOR-SBI
+# SIGMA-muOR-SBI — audit of a paired-pathway → kinetic-model inference pipeline
 
-**Simulation-Based Inference of μ-Opioid Receptor Desensitization Kinetics Enables Quantitative Prediction of Drug-Specific Opioid Tolerance**
+Code and data for:
 
-> Yoo J, Shin M, Kim S, Kim J, Kang K  
-> *Biochemical Pharmacology* (under review)
+> **Standard assay conditions erase the information needed to infer ligand-specific
+> μ-opioid receptor desensitisation**
+> Yoo J, Shin M, Kim S, Kim J, Kang K — *manuscript under consideration*
 
----
-
-## Overview
-
-SIGMA (**S**imulation-based **I**nference of **μ**OR desensitization kinetics with a **G**lobal kin**A**gonism parameter) is a five-state ordinary differential equation (ODE) model of μ-opioid receptor (μOR) desensitization that encodes ligand-specific biased agonism through a continuous parameter **τ_bias**.
-
-τ_bias modulates the effective GRK phosphorylation rate via a sigmoid function:
-
-```
-k_p,eff = k_p · σ(τ_bias),   σ(τ) = 1 / (1 + e^{-τ})
-```
-
-Compound-specific τ_bias values are inferred from paired G protein / β-arrestin EC₅₀ data using **simulation-based inference (SBI)** — either approximate Bayesian computation (ABC; MODE A, primary) or sequential neural posterior estimation (SNPE-C; MODE B, GPU cross-validation).
-
-### Key Results (N = 8 ChEMBL μOR compounds)
-
-| Metric | Value |
-|--------|-------|
-| τ_bias vs. Black–Leff bias factor correlation | *r* = 0.812, *p* = 0.014 |
-| 72-h desensitization prediction R² (full model) | 0.944 |
-| 72-h desensitization R² (bias-agnostic baseline) | −0.502 |
-| ΔAIC (full vs. baseline) | 27.96 |
-| V2 rodent ED₅₀ rank validation (Spearman ρ) | 0.982, *p* < 0.001 |
-| SBI vs. MCMC speed-up | 7.7× (18 min vs. 143 min/compound) |
+> ⚠️ **This repository previously hosted a different analysis, which the authors have
+> withdrawn.** It is preserved under [`withdrawn/`](withdrawn/); the reasons are set out in
+> **[RETRACTION.md](RETRACTION.md)**. Two of its eight compound identifiers were wrong —
+> one pointed at an anticoagulant with no μOR activity. Do not reuse those datasets or estimates.
 
 ---
 
-## Repository Structure
+## What this work asks
+
+Bias factors computed from paired G protein / β-arrestin EC₅₀ data are increasingly used to set a
+ligand-specific phosphorylation rate inside mechanistic ODE models of μOR desensitisation, which are
+then read out as compound-specific tolerance rankings. We built such a pipeline ourselves. This is
+an audit of whether the public data and the assay conditions in routine use can support that step.
+
+They cannot, and the reason is not statistical.
+
+## Principal findings
+
+| | |
+|---|---|
+| **Paired-pathway data** | 137 μOR ligands have EC₅₀ in both pathways; only **9** have replicates in both. The equal-E<sub>max</sub> approximation holds for 19 of 124 and **reverses the assigned direction of bias for 26**. Of 1,344 ligands with any G protein record, only 29 have both cAMP and GTPγS; among those, 52% differ more than twofold. |
+| **Affinity confound** | Ten synthetic ligands with an **identical** true τ_bias = 0, differing only in K<sub>D</sub>, return apparent estimates spanning **2.92 units** at a fixed 100 nM. Projected onto the affinity distribution of the 137 real ligands: **1.98 units** (5th–95th percentile). |
+| **Rank-one observable** | The Jacobian of log Tol(*t*) with respect to (log k<sub>on</sub>, log k<sub>off</sub>, τ_bias) over 72 h has singular values **(0.236, 4×10⁻¹³, 3×10⁻¹⁸)**. ∂log Tol/∂τ is 0.0214 at *every* time point. The curve's **shape carries no information** about the ligand parameters — only its amplitude does. |
+| **Generality** | Same collapse in a two-step phosphorylation cascade and an arrestin-independent branch. It disappears when recycling is removed (k<sub>r</sub> = 0), because the readout then never equilibrates. **The condition is equilibration within the window, not the topology.** |
+| **Estimator-independent bound** | With binding rates *known* and 10% assay error, the Cramér–Rao bound at 100 nM / 72 h gives SE(τ) = 1.47, so **no** estimator can order two ligands at *P* = 0.90 unless they differ by **2.66 units** — more than the whole range the method reports. |
+| **A design that works** | 6 h window + K<sub>D</sub>-scaled concentration ladder: bound falls to 0.49, spurious span 3.07 → **0.92** (70% reduction). The two defects are separate: the window fixes information loss, the ladder fixes affinity confounding. |
+
+The posterior is correctly calibrated (SBC, *L* = 200, KS *p* = 0.36) and the model is globally
+structurally identifiable. Neither helps: **the failure is in the observable, not the algorithm.**
+
+## Layout
 
 ```
-SIGMA-muOR-SBI/
-├── code/
-│   ├── ode_model.py          # Five-state μOR desensitization ODE + τ_bias extension
-│   ├── abc_sampler.py        # ABC-rejection sampler (MODE A) with multi-seed bootstrap
-│   ├── data_loader.py        # ChEMBL API extraction + bias factor computation
-│   ├── analysis_main.py      # Full pipeline: inference → validation → sensitivity analysis
-│   ├── pk_model.py           # PK coupling module (1-compartment; optional)
-│   ├── figures.py            # All figure generation scripts (Fig 1–5, FigS1–S5)
-│   └── run_production.py     # Top-level runner script
-│
-├── data/
-│   ├── raw/
-│   │   ├── chembl_muOR_N8.csv        # Primary dataset: N=8 ChEMBL μOR compounds (paper)
-│   │   ├── literature_compounds.csv  # Extended dataset: N=19 compounds (Schmid/Gillis)
-│   │   ├── Schmid2017_Table1.csv     # Schmid et al. 2017 (Cell) raw EC₅₀ values
-│   │   ├── Gillis2020_available.csv  # Gillis et al. 2020 (Sci Signal) available values
-│   │   └── sources.md                # Full data provenance and assay details
-│   └── results/
-│       ├── abc_posterior_N8.csv      # ABC posterior τ_bias estimates for 8 compounds
-│       └── experiment_summary_N8.json # All validation and ablation statistics
-│
-├── requirements.txt
-└── README.md
+audit/
+  core/sigma_core.py      five-state model; closed-form y(t)=A⁻¹(e^{At}−I)b (276× faster than Radau,
+                          max rel. diff 8.6e-8), summary statistics, priors, ABC-rejection
+  chembl/                 ChEMBL REST retrieval, pathway assignment, Emax audit, bias-factor shift,
+                          cAMP/GTPγS split, identifier checks
+  analysis/
+    r1*, r2_pairwise      recovery, resolution limit Δ*, information collapse, q/k decoupling
+    r3*                   affinity confound across assay designs
+    si_sia.py             formal structural identifiability (sympy transfer function)
+    si_profile.py         practical identifiability by bounded profiling
+    si_sobol.py           Saltelli global sensitivity (4,608 evaluations)
+    si_three.py           simulation-based calibration + bootstrap CIs
+    r7a2_crb.py           Fisher information and the Cramér–Rao bound
+    r7b_noisemodel.py     multiplicative vs additive error, information-optimal occupancy
+    r7c/r7d               chain-rule decomposition; rate-limitation test
+    r7e/r8c               observation window as a design variable; signal magnitude
+    r7h_fix.py            factorial audit: concentration design × window
+    r8b_rank.py           singular spectrum of the trajectory Jacobian
+    r8d_noisyabc.py       empirical check of the bound inside the pipeline
+    r9_topology.py        the same rank analysis across four desensitisation topologies
+  figures/                fig1–fig7 exactly as published
+  si/                     Supporting-Information table generators
+data/
+  chembl/                 retrieved records (gzipped snapshot), 137 paired ligands, audit summaries
+  results/                every derived .json/.npz the figures and tables are built from
+figures/                  Fig1–Fig7 as PDF
+withdrawn/                the previous, retracted analysis — see RETRACTION.md
 ```
 
----
-
-## Installation
+## Reproducing
 
 ```bash
-git clone https://github.com/bisu9082/SIGMA-muOR-SBI.git
-cd SIGMA-muOR-SBI
 pip install -r requirements.txt
+python audit/analysis/r8b_rank.py        # rank-one result (seconds)
+python audit/analysis/r7a2_crb.py        # Cramér–Rao bound  (seconds)
+python audit/analysis/r9_topology.py     # topology generality (seconds)
+python audit/analysis/r3_confound.py     # affinity confound (hours; 2 processes)
+python audit/analysis/r7h_fix.py         # factorial design audit (hours)
+python audit/figures/fig7_bound.py       # regenerates Figure 7 from data/results/
 ```
 
-**Core dependencies** (MODE A, no GPU required):
-- Python ≥ 3.10
-- numpy, scipy, pandas, matplotlib, seaborn
+Scripts resolve paths relative to the repository root, so they can be run from anywhere.
+All random seeds are fixed in the scripts. The ChEMBL snapshot in `data/chembl/` is dated;
+re-running `audit/chembl/fetch.py` will query the live database and may return more records.
 
-**MODE B only** (SNPE-C, requires CUDA GPU):
-```bash
-pip install torch sbi
-```
+A convenience note for the slow scripts: `r3_confound.py`, `r3b_multiconc.py`, `r7f_alloc.py`,
+`r7h_fix.py` and `r8d_noisyabc.py` each run 10³–10⁶ forward solves. Their outputs are already in
+`data/results/`, so the figures can be regenerated without re-running them.
 
-**Sensitivity analysis:**
-```bash
-pip install SALib
-```
+## Data provenance
 
-**MCMC comparison (Ablation A1):**
-```bash
-pip install numpyro jax properscoring
-```
+All activity records come from the ChEMBL REST API for target **CHEMBL233** (human μOR). Compound
+identities were verified individually against `/chembl/api/data/molecule/{id}` — this check is what
+uncovered the errors described in RETRACTION.md, and we recommend it as routine practice.
 
----
+No experimental data were generated. Every inference experiment uses observations simulated from the
+model itself; no inference was run on real data at any point, and the ChEMBL analysis is an audit of
+the inputs rather than a fit to them.
 
-## Usage
+## Licence
 
-### Quick start — MODE A (ABC, no GPU)
-
-```bash
-cd code
-python run_production.py --mode A --n_prior 1500 --out ../outputs/
-```
-
-### Reproduce paper results (N=8 ChEMBL dataset)
-
-```bash
-cd code
-python analysis_main.py \
-    --mode A \
-    --data ../data/raw/chembl_muOR_N8.csv \
-    --n_prior 1500 \
-    --seeds 0 1 2 3 4 \
-    --out ../outputs/paper_N8/
-```
-
-### MODE B cross-validation (GPU required)
-
-```bash
-python analysis_main.py --mode B --n_sim 100000 --out ../outputs/modeB/
-```
-
-### Quick test (reduced n for verification)
-
-```bash
-python analysis_main.py --mode A --n_prior 100 --out ../outputs/test/ --quick
-```
-
-All random seeds are fixed (seeds 0–4) and documented in `data/results/experiment_summary_N8.json`.
-
----
-
-## Data Description
-
-### `data/raw/chembl_muOR_N8.csv` — Primary dataset (used in paper)
-
-Eight μOR reference compounds retained after strict ChEMBL paired-pathway filtering (EC₅₀ < 10 μM; inter-laboratory CV ≤ 100%; both G protein and β-arrestin pathway data required).
-
-| Column | Description |
-|--------|-------------|
-| `compound` | Compound name |
-| `chembl_id` | ChEMBL identifier |
-| `EC50_G_nM` | Geometric mean G protein EC₅₀ (nM) across independent laboratory records |
-| `CV_G_pct` | Inter-laboratory CV for G protein pathway (%) |
-| `EC50_barr_nM` | Geometric mean β-arrestin EC₅₀ (nM) |
-| `CV_barr_pct` | Inter-laboratory CV for β-arrestin pathway (%) |
-| `BF` | Black–Leff ΔΔlog(τ/K_A) bias factor relative to morphine |
-| `bias_class` | Qualitative bias classification |
-
-### `data/results/abc_posterior_N8.csv` — Inference output
-
-ABC posterior τ_bias estimates (bootstrap median of 75 accepted samples × 5 seeds), 95% CI, and predicted 72-h tolerance for all 8 compounds.
-
-### `data/raw/literature_compounds.csv` — Extended dataset (N=19)
-
-Broader compound set including Schmid et al. (2017) and Gillis et al. (2020) data. Used for exploratory analyses. **Note:** validation statistics in the paper (ρ = 0.982) are based on the N=8 ChEMBL dataset.
-
----
-
-## Model Description
-
-### Five-state μOR desensitization ODE
-
-The receptor population is partitioned into five states with conservation constraint:
-
-```
-f_free = 1 − f_L − f_LP − f_LPβ − f_i
-```
-
-Governing ODEs (see `code/ode_model.py` and Supplementary Section S1):
-
-```
-df_L/dt     = k_on[L]f_free − k_off·f_L − k_p,eff·f_L + k_dp·f_LP
-df_LP/dt    = k_p,eff·f_L − k_dp·f_LP − k_β·c_β·f_LP + k_{-β}·f_LPβ
-df_LPβ/dt   = k_β·c_β·f_LP − k_{-β}·f_LPβ − k_e·f_LPβ
-df_i/dt     = k_e·f_LPβ − k_r·f_i
-```
-
-where `k_p,eff = k_p · σ(τ_bias)`. Fixed HEK293 cell-type parameters are listed in `data/results/experiment_summary_N8.json`.
-
-### Inference (MODE A — ABC)
-
-For each compound:
-1. Draw n_prior = 1,500 parameter sets θ = {k_on, k_off, E_max, K_half, τ_bias} from priors
-2. Simulate ODE and extract 5 summary statistics per trajectory
-3. Accept top q = 5% (75 samples) by normalized Euclidean discrepancy
-4. Repeat over 5 random seeds; report bootstrap median τ̂_bias (n_boot = 1,000)
-
----
-
-## Reproducibility
-
-All results are fully reproducible:
-
-```bash
-# Verify N=8 paper results
-cd code
-python analysis_main.py --mode A --data ../data/raw/chembl_muOR_N8.csv \
-    --n_prior 1500 --seeds 0 1 2 3 4 --out ../outputs/verify/
-
-# Expected output matches data/results/abc_posterior_N8.csv
-python -c "
-import pandas as pd
-ref = pd.read_csv('../data/results/abc_posterior_N8.csv')
-out = pd.read_csv('../outputs/verify/raw_results.csv')
-print('τ_bias MAE:', (ref.tau_bias_hat - out.tau_bias_hat).abs().mean())
-"
-```
-
-Expected τ_bias MAE < 0.05 across seeds due to bootstrap stabilization.
-
----
-
-## Citation
-
-If you use SIGMA or this dataset in your work, please cite:
-
-```bibtex
-@article{yoo2026sigma,
-  title   = {Simulation-Based Inference of $\mu$-Opioid Receptor Desensitization
-             Kinetics Enables Quantitative Prediction of Drug-Specific Opioid Tolerance},
-  author  = {Yoo, Jin and Shin, Myeongsik and Kim, Soohwan and Kim, Jeongyun and Kang, Ku},
-  journal = {Biochemical Pharmacology},
-  year    = {2026},
-  note    = {under review}
-}
-```
-
----
-
-## License
-
-This code is released for academic use. The ChEMBL data (`chembl_muOR_N8.csv`) is derived from ChEMBL (https://www.ebi.ac.uk/chembl/) and subject to the ChEMBL data license (CC BY-SA 3.0).
-
----
+Code: MIT. Derived data: CC BY 4.0. ChEMBL data are redistributed under CC BY-SA 3.0 (EMBL-EBI).
 
 ## Contact
 
-Ku Kang, Ph.D.  
-CBRN Defense Research Institute, Ministry of National Defense  
-Seoul 06796, Republic of Korea  
-bisu9082@gmail.com
+Ku Kang — bisu9082@gmail.com — ORCID [0000-0001-8739-218X](https://orcid.org/0000-0001-8739-218X)
+CBRN Defense Research Institute, Seoul 06796, Republic of Korea
