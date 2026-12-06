@@ -55,5 +55,6 @@ json.dump(dict(ratio_med=float(np.median(r)),ratio_iqr=[float(np.percentile(r,25
                KD_span=float(KD.max()/KD.min()),Lstar_span=float(Lstar_dr.max()/Lstar_dr.min()),
                ratio_span=float(r.max()/r.min()),loss_med=float(np.median(loss)),loss_min=float(loss.min()),
                frac_below_half=float(np.mean(loss<0.5)),
-               occupancy={n:100.0/(100.0+ec) for n,ec in CPD}),open(DATA+'/results/r1e_summary.json','w'),indent=2)
+               occ100_median=float(np.median(_occ)),occ100_frac_ge80=float(np.mean(_occ>=0.8))),
+          open(DATA+'/results/r1e_summary.json','w'),indent=2)
 print("\nsaved r1e.npz / r1e_summary.json")
